@@ -263,47 +263,37 @@
     }
 
     function pushNtfyNotification(title, message, tags) {
-      if (!NTFY_TOPIC) return false;
+      if (!NTFY_TOPIC) return Promise.resolve({ ok: false, info: 'No topic set' });
       const params = new URLSearchParams({
         title,
+        message,
         priority: 'high',
         tags: (tags || []).join(',')
       });
-      const url = `https://ntfy.sh/${NTFY_TOPIC}?${params.toString()}`;
+      // Use the exact /publish GET URL that already buzzed your phone in the browser bar
+      const url = `https://ntfy.sh/${NTFY_TOPIC}/publish?${params.toString()}`;
 
-      // 1. Send plain-text POST via navigator.sendBeacon (no /publish, non-empty body)
-      let beaconOk = false;
-      if (navigator.sendBeacon) {
-        const blob = new Blob([message], { type: 'text/plain;charset=UTF-8' });
-        beaconOk = navigator.sendBeacon(url, blob);
-      }
-
-      // 2. Fallback: simple headerless POST with no-cors
-      if (!beaconOk) {
-        fetch(url, {
-          method: 'POST',
-          mode: 'no-cors',
-          body: message
-        }).catch(() => {});
-      }
-
-      return true;
+      return fetch(url, { method: 'GET', cache: 'no-store' })
+        .then(async (res) => {
+          const text = await res.text().catch(() => '');
+          return { ok: res.ok, info: `HTTP ${res.status} ${text.slice(0, 80)}` };
+        })
+        .catch((err) => {
+          // If CORS blocks reading the response, still fire a blind no-cors GET as fallback
+          fetch(url, { method: 'GET', mode: 'no-cors', cache: 'no-store' }).catch(() => {});
+          return { ok: false, info: `${err.name}: ${err.message}` };
+        });
     }
 
     async function sendNtfyTest() {
-      logNtfyDebug(`Sending beacon/POST to ntfy.sh/${NTFY_TOPIC}...`);
-      try {
-        const sent = pushNtfyNotification(
-          'Vault Test Alert',
-          'If your phone buzzed, the website works!',
-          ['white_check_mark']
-        );
-        logNtfyDebug(sent ? 'Dispatched! Check your phone now.' : 'Could not dispatch.');
-        setVaultStatus(sent, sent ? 'Test sent!' : 'Dispatch failed');
-      } catch (err) {
-        logNtfyDebug(`ERROR: ${err.name}: ${err.message}`);
-        setVaultStatus(false, err.message);
-      }
+      logNtfyDebug(`GET ntfy.sh/${NTFY_TOPIC}/publish...`);
+      const result = await pushNtfyNotification(
+        'Vault Test Alert',
+        'If your phone buzzed, the website works!',
+        ['white_check_mark']
+      );
+      logNtfyDebug(result.ok ? `SUCCESS: ${result.info}` : `FAILED: ${result.info}`);
+      setVaultStatus(result.ok, result.ok ? 'Test sent!' : 'Failed (see log)');
     }
 
     function setVaultStatus(ok, text) {
