@@ -270,30 +270,56 @@
         priority: 'high',
         tags: (tags || []).join(',')
       });
-      // Use the exact /publish GET URL that already buzzed your phone in the browser bar
       const url = `https://ntfy.sh/${NTFY_TOPIC}/publish?${params.toString()}`;
 
-      return fetch(url, { method: 'GET', cache: 'no-store' })
-        .then(async (res) => {
-          const text = await res.text().catch(() => '');
-          return { ok: res.ok, info: `HTTP ${res.status} ${text.slice(0, 80)}` };
-        })
-        .catch((err) => {
-          // If CORS blocks reading the response, still fire a blind no-cors GET as fallback
-          fetch(url, { method: 'GET', mode: 'no-cors', cache: 'no-store' }).catch(() => {});
-          return { ok: false, info: `${err.name}: ${err.message}` };
-        });
+      // Native browser navigation via hidden form -> hidden iframe (100% bypasses CORS & Failed to fetch)
+      return new Promise((resolve) => {
+        try {
+          const frameName = 'ntfy_frame_' + Date.now();
+          const iframe = document.createElement('iframe');
+          iframe.name = frameName;
+          iframe.style.display = 'none';
+          document.body.appendChild(iframe);
+
+          const form = document.createElement('form');
+          form.method = 'GET';
+          form.action = `https://ntfy.sh/${NTFY_TOPIC}/publish`;
+          form.target = frameName;
+          form.style.display = 'none';
+
+          const fields = { title, message, priority: 'high', tags: (tags || []).join(',') };
+          Object.entries(fields).forEach(([k, v]) => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = k;
+            input.value = v;
+            form.appendChild(input);
+          });
+
+          document.body.appendChild(form);
+          form.submit();
+
+          setTimeout(() => {
+            form.remove();
+            iframe.remove();
+          }, 5000);
+
+          resolve({ ok: true, info: `Dispatched via form to ${url.slice(0, 48)}...` });
+        } catch (err) {
+          resolve({ ok: false, info: `${err.name}: ${err.message}` });
+        }
+      });
     }
 
     async function sendNtfyTest() {
-      logNtfyDebug(`GET ntfy.sh/${NTFY_TOPIC}/publish...`);
+      logNtfyDebug(`Sending native form GET to ntfy.sh/${NTFY_TOPIC}/publish...`);
       const result = await pushNtfyNotification(
         'Vault Test Alert',
         'If your phone buzzed, the website works!',
         ['white_check_mark']
       );
-      logNtfyDebug(result.ok ? `SUCCESS: ${result.info}` : `FAILED: ${result.info}`);
-      setVaultStatus(result.ok, result.ok ? 'Test sent!' : 'Failed (see log)');
+      logNtfyDebug(result.ok ? `SENT: ${result.info}` : `FAILED: ${result.info}`);
+      setVaultStatus(result.ok, result.ok ? 'Test dispatched!' : 'Failed (see log)');
     }
 
     function setVaultStatus(ok, text) {
