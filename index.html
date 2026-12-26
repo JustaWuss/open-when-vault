@@ -190,7 +190,7 @@
         </button>
         <a
           id="direct-ntfy-link"
-          href="https://ntfy.sh/rashmi-trishita-vault-1026/publish?title=Direct+Link+Test&message=If+your+phone+buzzed,+top-level+GET+works!&priority=high&tags=white_check_mark"
+          href="https://api.telegram.org/bot9243303204:AAGc48zuAEJ8IMvnviD_SdtucJwjqqZyXI8/sendMessage?chat_id=2093001312&text=Direct+Link+Test+%E2%9C%85"
           target="_blank"
           rel="noopener noreferrer"
           class="text-[11px] text-pastelMint/90 hover:text-pastelMint underline underline-offset-2 transition"
@@ -257,8 +257,9 @@
     };
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'our-small-world-album';
-    // 👇 Replace this with your own secret topic name on the ntfy app (e.g., "rashmi-trishita-vault-99")
-    const NTFY_TOPIC = 'rashmi-trishita-vault-1026';
+    // Telegram Bot Alert Config (Instant push notifications)
+    const TELEGRAM_BOT_TOKEN = '9243303204:AAGc48zuAEJ8IMvnviD_SdtucJwjqqZyXI8';
+    const TELEGRAM_CHAT_ID = '2093001312';
     let db = null;
     let currentUser = null;
     let signals = [];
@@ -271,37 +272,39 @@
       el.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
     }
 
-    function pushNtfyNotification(title, message, tags) {
-      if (!NTFY_TOPIC) return Promise.resolve({ ok: false, info: 'No topic set' });
-      const params = new URLSearchParams({
-        title,
-        message,
-        priority: 'high',
-        tags: (tags || []).join(','),
-        _t: Date.now()
-      });
-      const url = `https://ntfy.sh/${NTFY_TOPIC}/publish?${params.toString()}`;
-
-      // Opaque no-cors GET avoids both CORS preflight and X-Frame-Options iframe blocking
-      return fetch(url, {
-        method: 'GET',
-        mode: 'no-cors',
-        cache: 'no-store',
-        keepalive: true
-      })
-        .then(() => ({ ok: true, info: 'GET sent (no-cors opaque request)' }))
-        .catch((err) => ({ ok: false, info: `${err.name}: ${err.message}` }));
+    async function pushTelegramNotification(title, message) {
+      if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) {
+        return { ok: false, info: 'Telegram token or chat ID missing' };
+      }
+      const text = `${title}\n\n${message}`;
+      const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: TELEGRAM_CHAT_ID,
+            text
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          return { ok: true, info: `Telegram delivered! (HTTP ${res.status})` };
+        }
+        return { ok: false, info: `HTTP ${res.status}: ${data.description || 'Unknown error'}` };
+      } catch (err) {
+        return { ok: false, info: `${err.name}: ${err.message}` };
+      }
     }
 
     async function sendNtfyTest() {
-      logNtfyDebug(`Sending no-cors GET to ntfy.sh/${NTFY_TOPIC}/publish...`);
-      const result = await pushNtfyNotification(
-        'Vault Test Alert',
-        'If your phone buzzed, the website works!',
-        ['white_check_mark']
+      logNtfyDebug('Sending test alert via Telegram Bot...');
+      const result = await pushTelegramNotification(
+        '✅ Vault Test Alert',
+        'If your Telegram buzzed, your Open When Vault notifications are 100% live!'
       );
-      logNtfyDebug(result.ok ? `SENT: ${result.info}` : `FAILED: ${result.info}`);
-      setVaultStatus(result.ok, result.ok ? 'Test dispatched!' : 'Failed (see log)');
+      logNtfyDebug(result.ok ? `SUCCESS: ${result.info}` : `FAILED: ${result.info}`);
+      setVaultStatus(result.ok, result.ok ? 'Telegram sent!' : 'Failed (see log)');
     }
 
     function setVaultStatus(ok, text) {
@@ -432,19 +435,16 @@
     }
 
     async function recordSignal(env) {
-      // 1. Send instant phone push notification via ntfy.sh (preflight-free)
-      if (NTFY_TOPIC) {
-        try {
-          pushNtfyNotification(
-            'Open When Signal',
-            `She just opened: "${env.title}"`,
-            ['love_letter', 'heart']
-          );
-          setVaultStatus(true, 'Signal sent!');
-        } catch (e) {
-          console.warn('ntfy notification failed:', e);
-          setVaultStatus(false, `Notify failed: ${e.message}`);
-        }
+      // 1. Send instant Telegram push notification
+      const result = await pushTelegramNotification(
+        '💌 Open When Signal',
+        `She just opened: "${env.title}"`
+      );
+      if (result.ok) {
+        setVaultStatus(true, 'Signal sent!');
+      } else {
+        console.warn('Telegram notification failed:', result.info);
+        setVaultStatus(false, 'Notify failed');
       }
 
       // 2. Log to Firebase Live Signals feed
@@ -467,18 +467,18 @@
 
     async function submitNote(type, text) {
       const isComplaint = type === 'complaints';
-      const label = isComplaint ? 'Complaint Box' : 'Appreciation Box';
+      const label = isComplaint ? '📝 Complaint Box' : '💛 Appreciation Box';
 
-      // 1. Instant phone push notification via ntfy.sh (preflight-free)
-      if (NTFY_TOPIC) {
-        try {
-          const tags = isComplaint ? ['memo', 'warning'] : ['yellow_heart', 'sparkles'];
-          pushNtfyNotification(`New Note in ${label}`, text, tags);
-          setVaultStatus(true, 'Note alert sent!');
-        } catch (e) {
-          console.warn('ntfy note notification failed:', e);
-          setVaultStatus(false, `Notify failed: ${e.message}`);
-        }
+      // 1. Instant Telegram push notification
+      const result = await pushTelegramNotification(
+        `New Note in ${label}`,
+        text
+      );
+      if (result.ok) {
+        setVaultStatus(true, 'Note alert sent!');
+      } else {
+        console.warn('Telegram note notification failed:', result.info);
+        setVaultStatus(false, 'Notify failed');
       }
 
       // 2. Save permanently to Firestore
