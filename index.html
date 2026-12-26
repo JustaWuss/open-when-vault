@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open When... — For Trishita</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            midnight: '#16121d',
+            plum: '#211b2b',
+            cream: '#fdfaf5',
+            pastelPink: '#f7b7c4',
+            pastelGold: '#f5d79b',
+            pastelLavender: '#d8c3f7',
+            pastelMint: '#c1e1d2',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            hand: ['"Caveat"', 'cursive'],
+          },
+          boxShadow: {
+            card: '0 18px 45px -12px rgba(0, 0, 0, 0.65)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #16121d;
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(247, 183, 196, 0.10) 0%, transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(245, 215, 155, 0.08) 0%, transparent 48%),
+        radial-gradient(circle at 50% 50%, rgba(216, 195, 247, 0.05) 0%, transparent 65%);
+      color: #fdfaf5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      border-radius: 9999px;
+      background: #f5d79b;
+      opacity: 0.35;
+      animation: twinkle var(--dur) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      0% { opacity: 0.12; transform: scale(0.8); }
+      100% { opacity: 0.78; transform: scale(1.2); }
+    }
+
+    .envelope-card {
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .envelope-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(247, 183, 196, 0.55);
+      box-shadow: 0 14px 30px -10px rgba(247, 183, 196, 0.2);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up {
+      animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-pastelPink selection:text-midnight">
+
+  <!-- Ambient Stars -->
+  <div id="stars" aria-hidden="true"></div>
+
+  <main class="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14 flex flex-col gap-8">
+
+    <!-- Header -->
+    <header class="fade-up text-center space-y-2">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-pastelPink to-pastelGold text-2xl shadow-lg mb-2">
+        💌
+      </div>
+      <p class="text-[11px] uppercase tracking-[0.22em] text-pastelGold font-semibold">
+        Bookmark This Vault • Anytime You Need Me
+      </p>
+      <h1 class="font-hand text-5xl sm:text-6xl font-bold text-cream leading-none">
+        Open When...
+      </h1>
+      <p class="text-sm sm:text-[15px] text-cream/70 max-w-md mx-auto leading-relaxed">
+        Six sealed little letters from me to you. Keep this link saved—open only the one your heart needs in that moment.
+      </p>
+    </header>
+
+    <!-- Envelope Grid -->
+    <section class="fade-up grid grid-cols-1 sm:grid-cols-2 gap-4" id="envelope-grid">
+      <!-- Populated by JS -->
+    </section>
+
+    <!-- Complaint & Appreciation Boxes -->
+    <section class="fade-up grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
+      <!-- Complaint Box -->
+      <div class="rounded-3xl bg-plum/90 border border-pastelPink/25 p-5 shadow-card flex flex-col gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📝</span>
+          <div>
+            <h2 class="font-hand text-3xl font-bold text-pastelPink leading-none">Complaint Box</h2>
+            <p class="text-[11px] text-cream/60 mt-0.5">Drop anything bothering you — no filter needed.</p>
+          </div>
+        </div>
+        <form id="complaint-form" class="space-y-2.5">
+          <textarea
+            id="complaint-input"
+            rows="3"
+            placeholder="Write what's on your mind..."
+            required
+            class="w-full rounded-2xl bg-midnight/80 border border-white/15 px-3.5 py-2.5 text-sm text-cream placeholder:text-cream/35 focus:outline-none focus:border-pastelPink resize-none"
+          ></textarea>
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-pastelPink/90 hover:bg-pastelPink text-midnight font-semibold py-2.5 text-xs shadow-md active:scale-[0.98] transition"
+          >
+            Drop in Complaint Box 📩
+          </button>
+        </form>
+        <div class="pt-2 border-t border-white/10">
+          <p class="text-[10px] uppercase tracking-widest font-semibold text-cream/45 mb-2">Saved Complaints</p>
+          <div id="complaint-list" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs">
+            <p class="text-cream/40 italic">No complaints yet 🤍</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Appreciation Box -->
+      <div class="rounded-3xl bg-plum/90 border border-pastelGold/25 p-5 shadow-card flex flex-col gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">💛</span>
+          <div>
+            <h2 class="font-hand text-3xl font-bold text-pastelGold leading-none">Appreciation Box</h2>
+            <p class="text-[11px] text-cream/60 mt-0.5">Little things you loved or want to remember.</p>
+          </div>
+        </div>
+        <form id="appreciation-form" class="space-y-2.5">
+          <textarea
+            id="appreciation-input"
+            rows="3"
+            placeholder="Appreciations are always appreciated😁"
+            required
+            class="w-full rounded-2xl bg-midnight/80 border border-white/15 px-3.5 py-2.5 text-sm text-cream placeholder:text-cream/35 focus:outline-none focus:border-pastelGold resize-none"
+          ></textarea>
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-pastelGold/90 hover:bg-pastelGold text-midnight font-semibold py-2.5 text-xs shadow-md active:scale-[0.98] transition"
+          >
+            Drop in Appreciation Box ✨
+          </button>
+        </form>
+        <div class="pt-2 border-t border-white/10">
+          <p class="text-[10px] uppercase tracking-widest font-semibold text-cream/45 mb-2">Saved Appreciations</p>
+          <div id="appreciation-list" class="space-y-2 max-h-56 overflow-y-auto pr-1 text-xs">
+            <p class="text-cream/40 italic">No appreciations yet ✨</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-cream/45 pt-4 border-t border-white/10 space-y-2">
+      <p>Always in your corner — Rashmi 🤍</p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <span id="vault-sync-status" class="text-[11px] text-cream/40">⚪ Connecting...</span>
+        <button id="test-ntfy-btn" type="button" class="text-[11px] text-pastelGold/90 hover:text-pastelGold underline underline-offset-2 transition">
+          Test Notification
+        </button>
+        <button id="toggle-signals-btn" type="button" class="text-[11px] text-pastelPink/80 hover:text-pastelPink underline underline-offset-2 transition">
+          View Recent Signals
+        </button>
+      </div>
+      <p id="ntfy-debug-log" class="hidden text-[11px] font-mono bg-midnight/80 border border-white/10 rounded-xl px-3 py-2 text-cream/80 max-w-md mx-auto break-all"></p>
+    </footer>
+
+  </main>
+
+  <!-- Letter Modal (Opens when an envelope is tapped) -->
+  <div id="letter-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-cream text-[#2b2330] p-6 sm:p-7 shadow-2xl relative fade-up max-h-[85vh] flex flex-col">
+      <button id="close-modal-btn" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center text-sm text-[#5e4b58] transition">✕</button>
+      <div class="flex items-center gap-3 pb-3 mb-3 border-b border-[#e8dfd1]">
+        <span id="modal-emoji" class="text-3xl">💌</span>
+        <div>
+          <p id="modal-tag" class="text-[10px] uppercase tracking-widest font-bold text-[#b35c72]">Envelope</p>
+          <h3 id="modal-title" class="font-hand text-3xl font-bold text-[#2b2330] leading-none mt-0.5">Title</h3>
+        </div>
+      </div>
+      <div class="flex-1 overflow-y-auto pr-1">
+        <p id="modal-body" class="text-sm leading-relaxed text-[#433640] whitespace-pre-line"></p>
+      </div>
+      <button id="done-reading-btn" type="button" class="mt-5 w-full rounded-xl bg-gradient-to-r from-pastelPink to-pastelGold text-midnight font-semibold py-2.5 text-sm shadow-md hover:brightness-105 active:scale-[0.98] transition">
+        Close Letter 🤍
+      </button>
+    </div>
+  </div>
+
+  <!-- Live Signals Modal (For You to See What She Tapped) -->
+  <div id="signals-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-plum border border-white/15 p-6 text-cream shadow-2xl relative fade-up max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+        <div>
+          <h3 class="font-hand text-3xl font-bold text-pastelGold leading-none">Live Signals</h3>
+          <p class="text-[11px] text-cream/60 mt-1">Updates automatically whenever an envelope is opened</p>
+        </div>
+        <button id="close-signals-btn" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm transition">✕</button>
+      </div>
+      <div id="signals-list" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs">
+        <p class="text-cream/45 text-center py-6">No envelopes opened yet.</p>
+      </div>
+    </div>
+  </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyC0kkPapV4TcnQxsSLx_lSx_Zw92OhseJo",
+      authDomain: "our-small-world-9d0fe.firebaseapp.com",
+      projectId: "our-small-world-9d0fe",
+      storageBucket: "our-small-world-9d0fe.firebasestorage.app",
+      messagingSenderId: "959755590752",
+      appId: "1:959755590752:web:21554d9e3ac685ad34f705",
+      measurementId: "G-GZRZ6J228Z"
+    };
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'our-small-world-album';
+    // 👇 Replace this with your own secret topic name on the ntfy app (e.g., "rashmi-trishita-vault-99")
+    const NTFY_TOPIC = 'rashmi-trishita-vault-1026';
+    let db = null;
+    let currentUser = null;
+    let signals = [];
+    let notes = { complaints: [], appreciations: [] };
+
+    function logNtfyDebug(msg) {
+      const el = document.getElementById('ntfy-debug-log');
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    }
+
+    function pushNtfyNotification(title, message, tags) {
+      if (!NTFY_TOPIC) return false;
+      const params = new URLSearchParams({
+        title,
+        priority: 'high',
+        tags: (tags || []).join(',')
+      });
+      const url = `https://ntfy.sh/${NTFY_TOPIC}?${params.toString()}`;
+
+      // 1. Send plain-text POST via navigator.sendBeacon (no /publish, non-empty body)
+      let beaconOk = false;
+      if (navigator.sendBeacon) {
+        const blob = new Blob([message], { type: 'text/plain;charset=UTF-8' });
+        beaconOk = navigator.sendBeacon(url, blob);
+      }
+
+      // 2. Fallback: simple headerless POST with no-cors
+      if (!beaconOk) {
+        fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: message
+        }).catch(() => {});
+      }
+
+      return true;
+    }
+
+    async function sendNtfyTest() {
+      logNtfyDebug(`Sending beacon/POST to ntfy.sh/${NTFY_TOPIC}...`);
+      try {
+        const sent = pushNtfyNotification(
+          'Vault Test Alert',
+          'If your phone buzzed, the website works!',
+          ['white_check_mark']
+        );
+        logNtfyDebug(sent ? 'Dispatched! Check your phone now.' : 'Could not dispatch.');
+        setVaultStatus(sent, sent ? 'Test sent!' : 'Dispatch failed');
+      } catch (err) {
+        logNtfyDebug(`ERROR: ${err.name}: ${err.message}`);
+        setVaultStatus(false, err.message);
+      }
+    }
+
+    function setVaultStatus(ok, text) {
+      const el = document.getElementById('vault-sync-status');
+      if (!el) return;
+      el.className = ok
+        ? 'text-[11px] text-emerald-300 font-medium'
+        : 'text-[11px] text-rose-300 font-medium';
+      el.textContent = `${ok ? '🟢' : '🔴'} ${text}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderNotes() {
+      const renderBox = (listId, items, emptyText, accentClass) => {
+        const el = document.getElementById(listId);
+        if (!el) return;
+        if (!items.length) {
+          el.innerHTML = `<p class="text-cream/40 italic">${emptyText}</p>`;
+          return;
+        }
+        el.innerHTML = items
+          .slice()
+          .reverse()
+          .map(item => {
+            const dt = new Date(item.timestamp).toLocaleString([], {
+              month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+            return `
+              <div class="rounded-xl bg-midnight/75 border ${accentClass} px-3 py-2.5 space-y-1">
+                <p class="text-cream/90 leading-relaxed whitespace-pre-line">${escapeHtml(item.text)}</p>
+                <p class="text-[10px] text-cream/45">${dt}</p>
+              </div>
+            `;
+          })
+          .join('');
+      };
+
+      renderBox('complaint-list', notes.complaints, 'No complaints yet 🤍', 'border-pastelPink/20');
+      renderBox('appreciation-list', notes.appreciations, 'No appreciations yet ✨', 'border-pastelGold/20');
+    }
+
+    function renderSignals() {
+      const list = document.getElementById('signals-list');
+      if (!list) return;
+      if (!signals.length) {
+        list.innerHTML = '<p class="text-cream/45 text-center py-6">No envelopes opened yet.</p>';
+        return;
+      }
+      list.innerHTML = signals
+        .slice()
+        .reverse()
+        .slice(0, 30)
+        .map(s => {
+          const dt = new Date(s.timestamp).toLocaleString([], {
+            month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+          });
+          return `
+            <div class="rounded-xl bg-midnight/70 border border-white/10 px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-lg flex-shrink-0">${s.emoji || '💌'}</span>
+                <div class="min-w-0">
+                  <p class="font-semibold text-cream truncate">${s.title}</p>
+                  <p class="text-[10px] text-cream/50">${dt}</p>
+                </div>
+              </div>
+              <span class="text-[10px] text-pastelPink/80 font-medium flex-shrink-0">Opened</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    async function initVaultSync() {
+      try {
+        const app = initializeApp(MANUAL_FIREBASE_CONFIG);
+        db = getFirestore(app);
+        const auth = getAuth(app);
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          currentUser = (await signInWithCustomToken(auth, __initial_auth_token)).user;
+        } else {
+          currentUser = (await signInAnonymously(auth)).user;
+        }
+        const sigRef = doc(db, 'artifacts', appId, 'public', 'data', 'openWhenSignals', 'feed');
+        onSnapshot(
+          sigRef,
+          (snap) => {
+            if (snap.exists() && Array.isArray(snap.data().events)) {
+              signals = snap.data().events;
+              renderSignals();
+            }
+            setVaultStatus(true, 'Live Signals On');
+          },
+          (err) => {
+            console.warn('Signals listener error:', err);
+            setVaultStatus(false, err.code || 'Sync error');
+          }
+        );
+
+        const notesRef = doc(db, 'artifacts', appId, 'public', 'data', 'openWhenNotes', 'list');
+        onSnapshot(
+          notesRef,
+          (snap) => {
+            if (snap.exists()) {
+              const data = snap.data();
+              notes = {
+                complaints: Array.isArray(data.complaints) ? data.complaints : [],
+                appreciations: Array.isArray(data.appreciations) ? data.appreciations : []
+              };
+              renderNotes();
+            }
+          },
+          (err) => {
+            console.warn('Notes listener error:', err);
+          }
+        );
+      } catch (err) {
+        console.warn('Vault sync failed:', err);
+        setVaultStatus(false, err.code || 'Offline');
+      }
+    }
+
+    async function recordSignal(env) {
+      // 1. Send instant phone push notification via ntfy.sh (preflight-free)
+      if (NTFY_TOPIC) {
+        try {
+          pushNtfyNotification(
+            'Open When Signal',
+            `She just opened: "${env.title}"`,
+            ['love_letter', 'heart']
+          );
+          setVaultStatus(true, 'Signal sent!');
+        } catch (e) {
+          console.warn('ntfy notification failed:', e);
+          setVaultStatus(false, `Notify failed: ${e.message}`);
+        }
+      }
+
+      // 2. Log to Firebase Live Signals feed
+      if (!db || !currentUser) return;
+      try {
+        const newEvent = {
+          emoji: env.emoji,
+          title: env.title,
+          timestamp: Date.now()
+        };
+        const next = [...signals, newEvent].slice(-50);
+        signals = next;
+        renderSignals();
+        const sigRef = doc(db, 'artifacts', appId, 'public', 'data', 'openWhenSignals', 'feed');
+        await setDoc(sigRef, { events: next, updatedAt: Date.now() });
+      } catch (err) {
+        console.warn('Could not log signal:', err);
+      }
+    }
+
+    async function submitNote(type, text) {
+      const isComplaint = type === 'complaints';
+      const label = isComplaint ? 'Complaint Box' : 'Appreciation Box';
+
+      // 1. Instant phone push notification via ntfy.sh (preflight-free)
+      if (NTFY_TOPIC) {
+        try {
+          const tags = isComplaint ? ['memo', 'warning'] : ['yellow_heart', 'sparkles'];
+          pushNtfyNotification(`New Note in ${label}`, text, tags);
+          setVaultStatus(true, 'Note alert sent!');
+        } catch (e) {
+          console.warn('ntfy note notification failed:', e);
+          setVaultStatus(false, `Notify failed: ${e.message}`);
+        }
+      }
+
+      // 2. Save permanently to Firestore
+      const entry = { text, timestamp: Date.now() };
+      notes[type] = [...(notes[type] || []), entry];
+      renderNotes();
+
+      if (!db || !currentUser) return;
+      try {
+        const notesRef = doc(db, 'artifacts', appId, 'public', 'data', 'openWhenNotes', 'list');
+        await setDoc(notesRef, {
+          complaints: notes.complaints,
+          appreciations: notes.appreciations,
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        console.warn('Could not save note:', err);
+      }
+    }
+
+    // Twinkling stars
+    function createStars() {
+      const container = document.getElementById('stars');
+      for (let i = 0; i < 42; i++) {
+        const s = document.createElement('span');
+        s.className = 'star';
+        const size = (1.5 + Math.random() * 2.5).toFixed(1);
+        s.style.width = `${size}px`;
+        s.style.height = `${size}px`;
+        s.style.left = `${Math.random() * 100}%`;
+        s.style.top = `${Math.random() * 100}%`;
+        s.style.setProperty('--dur', `${2.2 + Math.random() * 3.5}s`);
+        s.style.animationDelay = `${Math.random() * 3}s`;
+        container.appendChild(s);
+      }
+    }
+
+    // Evergreen "Open When..." Envelopes
+    const envelopes = [
+      {
+        emoji: '🥺',
+        tag: 'Envelope 1',
+        title: 'Open when you miss me',
+        preview: 'For the days the distance feels too loud.',
+        body: 'My love🤍,\ntake it easy, imagine kare the times we have spent together...ekdam clingy, ekdam lovey dovey, in our small little bubble, ignorant of the world.\n\nNo matter mu kouthi bhi achhi, we are still looking at the same moon.\nText me, Call me...Hairan kari paka to bf ku ekdamm😁.'
+      },
+      {
+        emoji: '🫂',
+        tag: 'Envelope 2',
+        title: 'Open when you want to cry',
+        preview: 'You never have to hide it from me.',
+        body: "You know na my cuutuu baby that you don't have to be alone at such moments🥹, you have me always. Call me, Text me, crying doesn't make anyone weak.....if your eyes get heavy, dont shallow it to seem strong or fair to me.\n\nWe can just sit on the phone quitely and I would be just present with you...wouldn't that make it easier🥹.\n\nForever will stay as your comfort person🥹."
+      },
+      {
+        emoji: '😤',
+        tag: 'Envelope 3',
+        title: 'Open when you are mad at me',
+        preview: 'Read this before you shut down.',
+        body: "take a deep breath babygirl....mu to dushman thodi, we are together in everything...tate chup rahiba thodi darkar to avoid a fight.\nWe will fight, we will make up...doesn't that make our bond stronger🥹?!\n\nCome to me, tell me kn hela...we will fix it together😁.\nPartners in each other's journey (Our Journey, Our small world)"
+      },
+      {
+        emoji: '🌙',
+        tag: 'Envelope 4',
+        title: 'Open when you can’t sleep',
+        preview: 'For late nights and racing thoughts.',
+        body: "Babyyy,\nete overthink kariba darkar nhi, it will all be alright....soipade and jadi genuinely nida hauni, then don't you think tate to bf ku tate hairan kariba katha🤔.\n\nDont deal with things alone, I'm with you....you're always safe with me, and you'll always be loved by me."
+      },
+      {
+        emoji: '💭',
+        tag: 'Envelope 5',
+        title: 'Open when you wonder how to love me',
+        preview: 'It’s way simpler than you think.',
+        body: "Any gesture of yours that would come from your heart always feels so good darling.....just lemme ring for a while and shower me with love, I know you love me a lot, sometimes I just crave it too much.\n\nAnd baby, most of the times I'm not angry, I just get sad at how things are....because you know babes, I just crave you a lot at times, and that turns into sadness.\n\nYour love is the only thing that my heart ever asks for."
+      },
+      {
+        emoji: '✨',
+        tag: 'Envelope 6',
+        title: 'Open when you need a reminder',
+        preview: 'Just in case you ever forget.',
+        body: 'You are my everything babygirl...\nMy favourite to laugh with, annoy, take care of, and build a life around (basically my favourite person in everything).\n\nEven in our messy days, I still choose you. Every single time. 💕'
+      }
+    ];
+
+    const grid = document.getElementById('envelope-grid');
+    const modal = document.getElementById('letter-modal');
+
+    function openEnvelope(env) {
+      document.getElementById('modal-emoji').textContent = env.emoji;
+      document.getElementById('modal-tag').textContent = env.tag;
+      document.getElementById('modal-title').textContent = env.title;
+      document.getElementById('modal-body').textContent = env.body;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      recordSignal(env);
+    }
+
+    function closeEnvelope() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    envelopes.forEach(env => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'envelope-card text-left rounded-2xl bg-plum/90 border border-white/10 p-5 shadow-lg flex flex-col gap-1.5';
+      btn.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="text-2xl">${env.emoji}</span>
+          <span class="text-[10px] uppercase tracking-widest font-semibold text-pastelPink/90">${env.tag}</span>
+        </div>
+        <h3 class="font-hand text-2xl sm:text-[26px] font-bold text-cream leading-snug mt-1">${env.title}</h3>
+        <p class="text-xs text-cream/55">${env.preview}</p>
+      `;
+      btn.addEventListener('click', () => openEnvelope(env));
+      grid.appendChild(btn);
+    });
+
+    document.getElementById('close-modal-btn').addEventListener('click', closeEnvelope);
+    document.getElementById('done-reading-btn').addEventListener('click', closeEnvelope);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeEnvelope();
+    });
+
+    // Live Signals Modal controls
+    const signalsModal = document.getElementById('signals-modal');
+    const closeSignals = () => {
+      signalsModal.classList.add('hidden');
+      signalsModal.classList.remove('flex');
+    };
+    document.getElementById('toggle-signals-btn').addEventListener('click', () => {
+      renderSignals();
+      signalsModal.classList.remove('hidden');
+      signalsModal.classList.add('flex');
+    });
+    document.getElementById('close-signals-btn').addEventListener('click', closeSignals);
+    signalsModal.addEventListener('click', (e) => {
+      if (e.target === signalsModal) closeSignals();
+    });
+
+    document.getElementById('test-ntfy-btn').addEventListener('click', sendNtfyTest);
+
+    // Complaint & Appreciation box submit handlers
+    document.getElementById('complaint-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('complaint-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      await submitNote('complaints', text);
+    });
+
+    document.getElementById('appreciation-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('appreciation-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      await submitNote('appreciations', text);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      createStars();
+      renderNotes();
+      initVaultSync();
+    });
+  </script>
+</body>
+</html>
