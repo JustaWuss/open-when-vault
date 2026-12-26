@@ -188,6 +188,15 @@
         <button id="test-ntfy-btn" type="button" class="text-[11px] text-pastelGold/90 hover:text-pastelGold underline underline-offset-2 transition">
           Test Notification
         </button>
+        <a
+          id="direct-ntfy-link"
+          href="https://ntfy.sh/rashmi-trishita-vault-1026/publish?title=Direct+Link+Test&message=If+your+phone+buzzed,+top-level+GET+works!&priority=high&tags=white_check_mark"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[11px] text-pastelMint/90 hover:text-pastelMint underline underline-offset-2 transition"
+        >
+          Direct Test Link
+        </a>
         <button id="toggle-signals-btn" type="button" class="text-[11px] text-pastelPink/80 hover:text-pastelPink underline underline-offset-2 transition">
           View Recent Signals
         </button>
@@ -268,51 +277,24 @@
         title,
         message,
         priority: 'high',
-        tags: (tags || []).join(',')
+        tags: (tags || []).join(','),
+        _t: Date.now()
       });
       const url = `https://ntfy.sh/${NTFY_TOPIC}/publish?${params.toString()}`;
 
-      // Native browser navigation via hidden form -> hidden iframe (100% bypasses CORS & Failed to fetch)
-      return new Promise((resolve) => {
-        try {
-          const frameName = 'ntfy_frame_' + Date.now();
-          const iframe = document.createElement('iframe');
-          iframe.name = frameName;
-          iframe.style.display = 'none';
-          document.body.appendChild(iframe);
-
-          const form = document.createElement('form');
-          form.method = 'GET';
-          form.action = `https://ntfy.sh/${NTFY_TOPIC}/publish`;
-          form.target = frameName;
-          form.style.display = 'none';
-
-          const fields = { title, message, priority: 'high', tags: (tags || []).join(',') };
-          Object.entries(fields).forEach(([k, v]) => {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = k;
-            input.value = v;
-            form.appendChild(input);
-          });
-
-          document.body.appendChild(form);
-          form.submit();
-
-          setTimeout(() => {
-            form.remove();
-            iframe.remove();
-          }, 5000);
-
-          resolve({ ok: true, info: `Dispatched via form to ${url.slice(0, 48)}...` });
-        } catch (err) {
-          resolve({ ok: false, info: `${err.name}: ${err.message}` });
-        }
-      });
+      // Opaque no-cors GET avoids both CORS preflight and X-Frame-Options iframe blocking
+      return fetch(url, {
+        method: 'GET',
+        mode: 'no-cors',
+        cache: 'no-store',
+        keepalive: true
+      })
+        .then(() => ({ ok: true, info: 'GET sent (no-cors opaque request)' }))
+        .catch((err) => ({ ok: false, info: `${err.name}: ${err.message}` }));
     }
 
     async function sendNtfyTest() {
-      logNtfyDebug(`Sending native form GET to ntfy.sh/${NTFY_TOPIC}/publish...`);
+      logNtfyDebug(`Sending no-cors GET to ntfy.sh/${NTFY_TOPIC}/publish...`);
       const result = await pushNtfyNotification(
         'Vault Test Alert',
         'If your phone buzzed, the website works!',
